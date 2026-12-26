@@ -26,6 +26,17 @@ Motion feels expensive when it explains something, and cheap when everything mov
 
 > By **Dhiran Reddy**.
 
+## Before and after
+
+![Two phone screens side by side. Before: a vote shows only after a delay, and picking a winner pushes the list down. After: the vote shows at once, and the winner is marked in its own row.](examples/before-after.gif)
+
+A real voting screen from [WandrAI](https://wandrai.dhiranreddy.cyou), my travel planner. Both sides get the same taps, the same sample data and the same 600 ms server delay.
+
+- **The vote shows at once.** It used to wait for the server. If saving fails, the vote goes back and a message says so.
+- **Nothing jumps.** The button keeps its size, and the winner is marked in its own row, so the list stays where it was.
+- **Numbers roll, bars slide, and the tick draws.** With reduced motion on, they change instantly.
+- **One special moment.** Only picking a winner gets a bounce. Everyday votes no longer show a pop-up message.
+
 ## What it covers
 
 | Area | Included |

@@ -21,6 +21,7 @@ If asked for options, offer two or three that fit, not the whole list.
 - **Animate `transform` and `opacity`.** Use `clip-path` when a shape must grow. Small blurs are fine on short text and icons, but slow on large areas. Animating width, height or position causes stutter.
 - **Timing.** Feedback 100 to 200 ms, small movements 200 to 300 ms, full menus 350 to 600 ms. Closing is faster than opening.
 - **Easing.** Ease-out for entering. A small spring for things the user touched. Not linear, except for colour or progress.
+- **Answer the tap at once.** For low-risk actions such as votes and likes, show the result immediately and confirm with the server after. If it fails, put it back and say so. Send quick repeat taps in order. Never do this for payments.
 - **Interruptible.** A new input redirects the motion from where it is. Never make users wait for it to finish.
 - **Reduced motion.** Replace travel, tilt and bounce with a short fade or an instant change, and keep the information.
 - **Touch.** Hover effects need a touch equivalent or must be optional. Wrap them in `@media (hover: hover)`.
@@ -73,7 +74,7 @@ The more often something happens, the less it should move. Decide this before ch
 | Pattern | Use for | How | Watch out for |
 |---|---|---|---|
 | **Gliding tabs** | Switching between 2 to 5 views | One highlight element moves behind the labels to the active tab | Re-measure on resize and font load. Keep tab roles and arrow keys |
-| **Rolling numbers** | Totals, savings, live prices | Each digit column slides to its new value, with tabular figures | Announce only the final value to screen readers. Do not count up from zero on each visit |
+| **Rolling numbers** | Totals, savings, live prices | Each digit column slides to its new value, with tabular figures | Announce only the final value to screen readers. Do not count up from zero on each visit. Move digits by line height, not by percent, and check that the visible number is the real one |
 | **Like burst** | Likes, saves, small wins | The icon scales up with a spring, plus a few short-lived particles | Only when turning on. Remove particles after. Undo it if the request fails |
 | **Pay to tick** | Payment, submit, save | Button becomes a spinner, then a tick, keeping its size | Show the tick only after the server confirms. Block double submits. Design the failure state too |
 | **3D tilt** | One hero card or product | Rotate toward the pointer, 6 to 10 degrees at most, and ease back | Not on lists or cards with small controls. Device-motion tilt needs permission on some phones |
