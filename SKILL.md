@@ -18,7 +18,7 @@ If asked for options, offer two or three that fit, not the whole list.
 
 ## Shared rules
 
-- **Animate `transform` and `opacity`.** Use `clip-path` when a shape must grow. Animating width, height or position causes stutter.
+- **Animate `transform` and `opacity`.** Use `clip-path` when a shape must grow. Small blurs are fine on short text and icons, but slow on large areas. Animating width, height or position causes stutter.
 - **Timing.** Feedback 100 to 200 ms, small movements 200 to 300 ms, full menus 350 to 600 ms. Closing is faster than opening.
 - **Easing.** Ease-out for entering. A small spring for things the user touched. Not linear, except for colour or progress.
 - **Interruptible.** A new input redirects the motion from where it is. Never make users wait for it to finish.
@@ -47,6 +47,49 @@ Springs and loops driven by JavaScript need their own reduced-motion check.
 | **Bouncy lists** | The end of a scroll area | Keep the platform's own overscroll | Do not rebuild scrolling in JavaScript: it breaks momentum and accessibility |
 | **Word fade-in** | One short headline or assistant reply | Words fade in 30 to 50 ms apart | Keep the full text in the page from the start. Not for body copy, and never delay text people need |
 | **Pointer glow** | One main button or card | A radial gradient follows the pointer through CSS variables | Subtle, and one per screen. Glow everywhere is a familiar AI look |
+
+### State changes and small details
+
+These are the touches generated interfaces usually skip. They are quiet feedback, so several can live in one product, but each control gets only one.
+
+| Pattern | Use for | How | The detail that sells it |
+|---|---|---|---|
+| **Text swap** | A label that changes, such as Copy to Copied | Old text fades up with a slight blur, new text arrives from below | Hold the width so nothing beside it moves |
+| **Icon swap** | Play to pause, menu to close | Cross-fade with blur and a small scale change | Both icons share the same centre. Update the accessible name |
+| **Success check** | An action confirmed | The circle settles, then the tick draws | Only after the action really succeeded |
+| **Checkbox check** | Forms and lists | The tick draws along its path | Keep the real checkbox underneath |
+| **Confetti** | A rare milestone, such as first publish | A short burst from the button | It starts at the button and falls. Never on routine saves |
+| **Gooey reveal** | A plus button that opens a few actions | Shapes stretch apart through a blur and contrast filter | Filter the shapes only, never the icons or text |
+| **Avatar group** | Overlapping people | The hovered one lifts, and its neighbours lift half as much | Show names on focus and tap too |
+| **Card stack** | A few photos or files | Cards fan out with a small overshoot | Fan from the bottom centre, three to five cards |
+| **Error shake** | A rejected field | Three or four side movements, each smaller | Always with a written message. Once per failed attempt |
+| **Input clear** | Search boxes | The words blur and fade away | The field is empty at once. Keep focus in it |
+| **Skeleton reveal** | Loading content | The skeleton cross-fades into the content | Same size as the content. Skip it for loads under about 300 ms |
+| **Text reveal** | One greeting or heading | Lines rise and fade in, the second just behind | Once per visit, not on every return |
+| **Shimmer text** | Work in progress, such as Searching | A soft light sweeps across the words | Stop the moment work ends. Keep the text readable throughout |
+| **Edge glow** | One AI or live surface | A slow, soft colour moves around the border | One per screen, with muted brand colours |
+| **Menu morph** | Dropdowns | The panel grows out of its button | Set the origin to the button's corner. Arrow keys and Escape work |
+| **Toast** | Saved, sent, undone | Slides in, and leaves faster than it came | Pause on hover and focus. Errors stay until dismissed |
+| **Arrow stretch** | One text link or button | The arrow's line extends on hover and focus | Move only the arrow, so the label stays still |
+
+```css
+.field.is-invalid { animation: shake 360ms var(--ease-out); }
+@keyframes shake { 20% { transform: translateX(-6px); } 45% { transform: translateX(5px); } 70% { transform: translateX(-3px); } 88% { transform: translateX(1px); } }
+
+/* Add pathLength="1" to the tick's <path> */
+.check path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset var(--base) var(--ease-out); }
+input:checked + .check path { stroke-dashoffset: 0; }
+
+.avatars > * { transition: transform var(--base) var(--ease-out); }
+.avatars > :hover { transform: translateY(-8px); }
+.avatars > :hover + *, .avatars > :has(+ :hover) { transform: translateY(-4px); }
+
+@media (prefers-reduced-motion: reduce) { .field.is-invalid { animation: none; } }
+```
+
+To replay the shake on a second failed attempt, remove the class when the animation ends.
+
+### Two worked examples
 
 Gliding tabs, core idea:
 
