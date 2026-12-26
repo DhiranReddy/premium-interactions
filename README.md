@@ -70,7 +70,11 @@ Motion cannot be judged from code. If Claude cannot see it running, it says the 
 
 [Design Polish](https://github.com/DhiranReddy/design-polish) ·
 [Production Ready](https://github.com/DhiranReddy/production-ready) ·
-[Site Legal Check](https://github.com/DhiranReddy/site-legal-check)
+[Site Legal Check](https://github.com/DhiranReddy/site-legal-check) ·
+[Immersive Storefront](https://github.com/DhiranReddy/immersive-storefront) ·
+[Remove AI Tells](https://github.com/DhiranReddy/remove-ai-tells) ·
+[Design Translator](https://github.com/DhiranReddy/design-translator) ·
+[SEO Launch](https://github.com/DhiranReddy/seo-launch)
 
 ## License
 
