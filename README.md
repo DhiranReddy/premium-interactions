@@ -13,7 +13,7 @@
 
 <p align="center">
   <img alt="Claude skill" src="https://img.shields.io/badge/Claude-Skill-D97757">
-  <img alt="Animations: 27" src="https://img.shields.io/badge/Animations-27-0a5c36">
+  <img alt="Animations: 35" src="https://img.shields.io/badge/Animations-35-0a5c36">
   <img alt="Navigation patterns: 10" src="https://img.shields.io/badge/Navigation_patterns-10-6741d9">
   <img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-000">
 </p>
@@ -32,6 +32,7 @@ Motion feels expensive when it explains something, and cheap when everything mov
 |---|---|
 | **Animations** | Gliding tabs, rolling numbers, like burst, pay to tick, 3D tilt, grow from card, pill alerts, bouncy lists, word fade-in, pointer glow |
 | **State changes** | Text and icon swaps, success check, checkbox, confetti, gooey reveal, avatar group, card stack, error shake, input clear, skeleton reveal, text reveal, shimmer, edge glow, menu morph, toast, arrow stretch |
+| **Task interactions** | Theme reveal, connected steps, live requirements, swipe actions, hold to confirm, selection toolbar, drag stack, empty state |
 | **Native feel** | Smooth corners, optical centring, easy targets, password peek, tap to top, edge swipe back, undo send |
 | **Navigation** | Morphing menu, top morph, minimal top morph, bottom morph, layered drawer, side drawer, serif drawer, diagonal full screen, page drop, push-down drawer |
 | **Shared rules** | Timing, easing, interruption, reduced motion, touch |

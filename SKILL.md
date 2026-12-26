@@ -89,6 +89,66 @@ input:checked + .check path { stroke-dashoffset: 0; }
 
 To replay the shake on a second failed attempt, remove the class when the animation ends.
 
+### Task interactions
+
+| Pattern | Use for | How | Watch out for |
+|---|---|---|---|
+| **Theme reveal** | Light and dark switch | The new theme spreads in a circle from the switch | Instant change with reduced motion. Remember the choice, and apply it before first paint |
+| **Connected steps** | Setup and checkout, 3 to 5 steps | The line fills, then the next step lights up, in about 220 ms | Fill only when the step is valid. Going back must work and keep the answers |
+| **Live requirements** | New passwords, usernames | Each rule ticks as it is met | Prefer length to forced symbols. Announce changes politely, and show no errors before typing starts |
+| **Swipe actions** | Archive or delete in a mobile list | The action is uncovered as the finger moves, then snaps open or shut | Offer the same action in a visible menu. Start only on a clearly sideways move, away from the screen edge |
+| **Hold to confirm** | One serious action | The button fills for about 1.2 s, and letting go early cancels | Keyboard and screen reader users get a normal confirmation instead. The label says "Hold to delete" |
+| **Selection toolbar** | Formatting selected text | It appears by the selection and stays on screen | Phones show their own menu there, so dock it at the bottom. Reachable by keyboard, closes with Escape |
+| **Drag stack** | Moving several files | Selected items gather into one stack with a count | Always offer "Move to" as well. Put everything back if the drop fails |
+| **Empty state** | The last item is cleared | The row collapses in about 200 ms, then the message rises in | Say what happened and give one next step. Offer Undo. Keep keyboard focus somewhere sensible |
+
+Theme reveal:
+
+```css
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+```
+
+```js
+function switchTheme(button, apply) {
+  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return apply();
+  const r = button.getBoundingClientRect();
+  const x = r.left + r.width / 2, y = r.top + r.height / 2;
+  const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  document.startViewTransition(apply).ready.then(() => document.documentElement.animate(
+    { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+    { duration: 420, easing: 'ease-out', pseudoElement: '::view-transition-new(root)' }
+  ));
+}
+```
+
+If the site also uses "grow from card", apply that CSS only while the theme is changing.
+
+Hold to confirm:
+
+```css
+.hold { position: relative; isolation: isolate; overflow: hidden; user-select: none; touch-action: manipulation; }
+.hold::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--danger); transform: scaleX(0); transform-origin: left; transition: transform 160ms ease-out; }
+.hold.is-holding::before { transform: scaleX(1); transition: transform 1200ms linear; }
+```
+
+```js
+function holdToConfirm(button, onConfirm, askInstead, ms = 1200) {
+  let timer;
+  const stop = () => { clearTimeout(timer); button.classList.remove('is-holding'); };
+  button.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    stop();
+    button.classList.add('is-holding');
+    timer = setTimeout(() => { stop(); onConfirm(); }, ms);
+  });
+  for (const type of ['pointerup', 'pointerleave', 'pointercancel', 'blur']) button.addEventListener(type, stop);
+  // A click without a pointer comes from a keyboard or screen reader
+  button.addEventListener('click', e => { if (e.detail === 0) askInstead(); });
+}
+```
+
+Holding is a safeguard against slips, not a replacement for Undo. Where the action can be reversed, do it at once and offer Undo.
+
 ### Two worked examples
 
 Gliding tabs, core idea:
