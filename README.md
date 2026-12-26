@@ -37,6 +37,16 @@ A real voting screen from [WandrAI](https://wandrai.dhiranreddy.cyou), my travel
 - **Numbers roll, bars slide, and the tick draws.** With reduced motion on, they change instantly.
 - **One special moment.** Only picking a winner gets a bounce. Everyday votes no longer show a pop-up message.
 
+### One moment, done properly
+
+![Picking a name in Secret Santa. Before: three emoji shuffle at random. After: a folded paper slip is drawn, then opens to show the name.](examples/secret-santa.gif)
+
+Drawing your name in [Secret Santa](https://github.com/DhiranReddy/secret-santa-repo), my gift exchange app.
+
+- **The motion means something.** Random emoji became a folded slip, like a name drawn from a hat.
+- **The surprise is safe.** The text below used to show the name while the emoji were still spinning. It now waits until the slip is open.
+- **It works for everyone.** Screen readers hear the name once it is revealed, and with reduced motion on the slip is simply open.
+
 ## What it covers
 
 | Area | Included |
