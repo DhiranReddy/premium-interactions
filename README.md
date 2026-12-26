@@ -52,6 +52,7 @@ Drawing your name in [Secret Santa](https://github.com/DhiranReddy/secret-santa-
 | Area | Included |
 |---|---|
 | **When not to animate** | Frequency rules, press feedback, easing by job, hover flicker, arcs, shaky edges |
+| **Animation principles** | Squash and stretch, anticipation, staging, follow through, secondary action, exaggeration, depth |
 | **Animations** | Gliding tabs, rolling numbers, like burst, pay to tick, 3D tilt, grow from card, pill alerts, bouncy lists, word fade-in, pointer glow |
 | **State changes** | Text and icon swaps, success check, checkbox, confetti, gooey reveal, avatar group, card stack, error shake, input clear, skeleton reveal, text reveal, shimmer, edge glow, menu morph, toast, arrow stretch |
 | **Task interactions** | Theme reveal, connected steps, live requirements, swipe actions, hold to confirm, selection toolbar, drag stack, empty state |

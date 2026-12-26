@@ -69,6 +69,24 @@ The more often something happens, the less it should move. Decide this before ch
 }
 ```
 
+## Animation principles, for the signature moment
+
+Film animators worked these out long ago. They make one special moment feel alive, and they are too much for everyday controls. Pick one or two.
+
+| Principle | In an interface | Keep it sane |
+|---|---|---|
+| **Squash and stretch** | A dropped item flattens slightly as it lands, then recovers | 5 to 10%. As it gets shorter it gets wider, so it keeps its volume. Never squash text |
+| **Anticipation** | A small pull back before a big move, such as a card dipping before it flies to the cart | Under 100 ms, and only on moves the user started. It must not delay the result |
+| **Staging** | One thing moves while the rest stays still or dims | If two things compete, cut one |
+| **Follow through** | Loose parts settle just after the main part stops: a tag, a shadow, an icon in a button | 40 to 80 ms behind, one small overshoot |
+| **Secondary action** | A small extra that supports the main one, such as a tick drawing as the panel closes | If removing it loses nothing, remove it |
+| **Exaggeration** | Push a rare success a little past real | Once per task at most |
+| **Depth** | Shadow and scale agree about how high something is | Higher means a larger, softer shadow |
+
+**Set the poses first.** Get the start and end states right as still screens, then let the browser fill in between. If either pose looks wrong when still, motion only hides it for a moment.
+
+**Under 300 ms is the limit for anything people do often.** The longer times in this skill are only for full menus and rare moments.
+
 ## Micro-interactions
 
 | Pattern | Use for | How | Watch out for |
