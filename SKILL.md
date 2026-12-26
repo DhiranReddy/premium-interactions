@@ -113,6 +113,35 @@ function openDetail(card, render) {
 }
 ```
 
+## Native feel
+
+People notice these details only when they are missing. Phones provide most of them for free, so the first job is not to break them. Rebuild one only when the platform cannot supply it.
+
+| Detail | On the web | In a native app |
+|---|---|---|
+| **Smooth corners** | `corner-shape: squircle` on top of `border-radius`. Browsers without it show normal rounded corners | Use the system's continuous corner style. App icons are masked for you, so supply a square image |
+| **Optical centring** | Move a play triangle right by about a tenth of its width, and judge it by eye. Same for arrows and other lopsided icons | The same. System icons are often already adjusted |
+| **Forgiving keyboard** | Predicting the next key belongs to the system. Help it with the right `type`, `inputmode`, `autocomplete` and `enterkeyhint` | Set the matching keyboard and content types |
+| **Easy targets** | Aim for 44 px. Extend small icons with an invisible area that does not overlap its neighbours | 44 pt on iOS, 48 dp on Android |
+| **Password peek** | Use a real password field so the phone can show the last letter. Add a Show button, and allow paste and password managers | Use the secure text field, never a home-made mask |
+| **Tap to top** | On iPhone this works when the page itself scrolls, not a full-height box inside it. Let the page scroll | Leave it on for one scroll view per screen |
+| **Picker clicks** | Use the native date and time inputs. Vibration is not available in iPhone browsers, so never rely on it | Selection haptics, one light click per step |
+| **Shake to undo** | Do not build it. Give a visible Undo | Support the system undo, and still show an Undo button |
+| **Edge swipe back** | Give each screen its own history entry, so going back returns one step with the scroll position kept. Keep drawers and carousels off the left edge | Keep the system back gesture when using a custom header |
+| **Undo send** | Hold the action on the server for 5 to 10 seconds with a visible Undo, then send | The same |
+
+**Undo send is the most useful of these.** Prefer it to an "Are you sure?" box for anything that can wait a few seconds. Hold the action on the server, not in a browser timer, or closing the tab loses the message. Say "Sending" until it has really gone. Do not use it where a delay does harm, such as an emergency alert, and still confirm payments and permanent deletions first.
+
+```css
+.card { border-radius: 24px; }
+@supports (corner-shape: squircle) { .card { border-radius: 32px; corner-shape: squircle; } }
+
+.play-icon { transform: translateX(10%); }
+
+.icon-button { position: relative; width: 28px; height: 28px; }
+.icon-button::after { content: ""; position: absolute; inset: -8px; }
+```
+
 ## Navigation patterns
 
 First decide whether to hide the links at all. On desktop, sites that people use to get things done (shops, docs, dashboards) work better with visible links. Hidden, animated menus suit portfolios, brand sites and landing pages with few destinations, and small screens in general.
