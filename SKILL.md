@@ -33,6 +33,41 @@ If asked for options, offer two or three that fit, not the whole list.
 
 Springs and loops driven by JavaScript need their own reduced-motion check.
 
+## When not to animate
+
+The more often something happens, the less it should move. Decide this before choosing an effect.
+
+| How often | Motion |
+|---|---|
+| Hundreds of times a day: typing, shortcuts, moving through a list with the keyboard | None. The response must feel instant |
+| Many times a day: opening a menu, switching tabs | Very short, or none |
+| Now and then: dialogs, toasts, adding to a cart | Normal timing |
+| Rarely: first run, a big success | Room for something special |
+
+**Rules that prevent the usual faults**
+
+- **Press feedback.** Buttons shrink to about 0.97 while pressed. Small, instant, and it works on touch.
+- **Never grow from nothing.** Start at about 0.95 with a fade. Growing from zero looks like a pop-up advert.
+- **Only the first tooltip waits and fades.** While someone moves along a toolbar, the next ones appear at once.
+- **Match easing to the job.** Ease-out for things arriving and leaving. Ease-in-out for things already on screen that move somewhere else. Avoid ease-in, because it feels slow to start.
+- **Hover the parent, move the child.** An element that moves away from the pointer loses its hover and flickers.
+- **Swap in place.** When one thing replaces another, both use the same spot, so nothing around them shifts.
+- **Objects travel in arcs.** For something flying across the screen, such as an item going to the cart, use different easing for sideways and up-and-down movement. Let it grow a little and lift its shadow halfway, then settle.
+- **Shaky or blurry edges.** If text or an edge jumps by a pixel as the animation starts or ends, `will-change: transform` on that element often fixes it. Add it only where the fault is seen, because using it everywhere costs memory.
+
+```css
+.button { transition: scale var(--fast) var(--ease-out); }
+.button:active { scale: .97; }
+
+.popover { transform-origin: top left; transition: opacity var(--fast) var(--ease-out), scale var(--fast) var(--ease-out); }
+@starting-style { .popover { opacity: 0; scale: .95; } }
+
+@media (hover: hover) {
+  .lift__face { transition: translate var(--base) var(--ease-out); }
+  .lift:hover .lift__face { translate: 0 -8px; }
+}
+```
+
 ## Micro-interactions
 
 | Pattern | Use for | How | Watch out for |
