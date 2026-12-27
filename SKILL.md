@@ -91,7 +91,7 @@ Film animators worked these out long ago. They make one special moment feel aliv
 
 | Pattern | Use for | How | Watch out for |
 |---|---|---|---|
-| **Gliding tabs** | Switching between 2 to 5 views | One highlight element moves behind the labels to the active tab | Re-measure on resize and font load. Keep tab roles and arrow keys |
+| **Gliding tabs** | Switching between 2 to 5 views | One highlight element moves behind the labels to the active tab. For a livelier version, see the stretchy tab below | Re-measure on resize and font load. Keep tab roles and arrow keys |
 | **Rolling numbers** | Totals, savings, live prices | Each digit column slides to its new value, with tabular figures | Announce only the final value to screen readers. Do not count up from zero on each visit. Move digits by line height, not by percent, and check that the visible number is the real one |
 | **Like burst** | Likes, saves, small wins | The icon scales up with a spring, plus a few short-lived particles | Only when turning on. Remove particles after. Undo it if the request fails |
 | **Pay to tick** | Payment, submit, save | Button becomes a spinner, then a tick, keeping its size | Show the tick only after the server confirms. Block double submits. Design the failure state too |
@@ -142,6 +142,81 @@ input:checked + .check path { stroke-dashoffset: 0; }
 ```
 
 To replay the shake on a second failed attempt, remove the class when the animation ends.
+
+### Controls that feel physical
+
+The controls people touch most often are usually left flat. Each of these copies something from the real world: soft rubber, weight, liquid. They are small, so more than one can live in a product.
+
+| Pattern | Use for | How | Watch out for |
+|---|---|---|---|
+| **Toggle squash** | On and off switches | The knob stretches while pressed, then slides across and settles | It is still a real checkbox with `role="switch"`. The state changes at once, before the movement ends |
+| **Stretchy tab** | A gliding tab highlight | The front edge leaves first and the back edge catches up, so the pill stretches on the way | Both edges finish within about 300 ms, and the label is readable throughout |
+| **Button to progress** | Uploads, exports, downloads | The button turns into the progress bar in the same place, then says it is done | Show real progress. If the amount is unknown, use a moving bar and no percentage. Offer Cancel for anything long |
+| **Search unroll** | A search icon in a crowded bar | The icon widens into the field, and the cursor is ready in it | On wide screens, simply show the field. Stay open while there is text. Escape clears, then closes |
+| **Skeleton handoff** | One main card or image | The same light that sweeps over the skeleton wipes the real content in behind it | Only when content arrives late anyway. Never hold back content that is ready |
+| **Drag tilt** | Cards moved by hand | The card leans with its speed, hangs from the point it is held by, and straightens when it stops | 12 degrees at most. Offer "Move to" as well |
+| **Elastic pull** | The end of a sheet or panel you built | It follows the finger less and less, then springs back | Leave page scrolling to the platform. Do not build this for ordinary lists |
+| **Liquid heart** | One rare "favourite" | The outline fills from the bottom with a wave, then a few drops jump | The saved state shows at once for screen readers. For a feed of likes, use the simple burst |
+
+```css
+/* Toggle: <input type="checkbox" role="switch" class="switch" aria-label="Wi-Fi"> */
+.switch { appearance: none; position: relative; width: 52px; height: 32px; border-radius: 99px; background: var(--off, #8a8a8e); transition: background var(--base); }
+.switch::before { content: ""; position: absolute; inset: 3px auto 3px 3px; width: 26px; border-radius: 99px; background: #fff; transition: translate var(--base) var(--ease-out), width var(--fast) var(--ease-out); }
+.switch:checked { background: var(--on, #1f8a3d); }
+.switch:checked::before { translate: 20px 0; }
+.switch:active::before { width: 32px; }
+.switch:checked:active::before { translate: 14px 0; }
+
+/* Tabs: set --left and --right on the pill, in pixels from each end of the bar */
+.pill { position: absolute; inset-block: 3px; left: 0; right: 0; clip-path: inset(0 var(--right) 0 var(--left) round 99px); background: var(--surface-active); }
+.pill { transition: --left var(--lead, 160ms) var(--ease-out), --right var(--trail, 300ms) var(--ease-out); }
+.pill[data-dir="right"] { --lead: 300ms; --trail: 160ms; }
+@property --left { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --right { syntax: "<length>"; inherits: false; initial-value: 0px; }
+
+/* Search: a real field, collapsed to its icon */
+.search { width: 44px; transition: width var(--base) var(--ease-out); overflow: hidden; border-radius: 99px; }
+.search:focus-within, .search:has(input:not(:placeholder-shown)) { width: min(220px, 60vw); }
+
+@media (prefers-reduced-motion: reduce) { .pill { --lead: 1ms; --trail: 1ms; } .pill[data-dir="right"] { --lead: 1ms; --trail: 1ms; } }
+```
+
+The search field changes width, which moves its neighbours. That is acceptable for one short row and nowhere else.
+
+```js
+function movePill(bar, pill, tab) {
+  const left = tab.offsetLeft, right = bar.clientWidth - tab.offsetLeft - tab.offsetWidth;
+  pill.dataset.dir = left > parseFloat(pill.style.getPropertyValue('--left') || 0) ? 'right' : 'left';
+  pill.style.setProperty('--left', `${left}px`);
+  pill.style.setProperty('--right', `${right}px`);
+}
+
+function dragTilt(card) {
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  let x = 0, y = 0, angle = 0, target = 0, frame = 0, held = false;
+  const step = () => {
+    angle += (target - angle) * .18; target *= .82;
+    card.style.transform = `translate(${x}px, ${y}px) rotate(${angle}deg)`;
+    frame = held || Math.abs(angle) > .05 ? requestAnimationFrame(step) : 0;
+  };
+  card.style.touchAction = 'none';
+  card.addEventListener('pointerdown', e => {
+    const r = card.getBoundingClientRect();
+    if (Math.abs(angle) < .05) card.style.transformOrigin = `${e.clientX - r.left}px ${e.clientY - r.top}px`;
+    held = true; card.setPointerCapture(e.pointerId);
+    if (!frame) frame = requestAnimationFrame(step);
+  });
+  card.addEventListener('pointermove', e => {
+    if (!held) return;
+    x += e.movementX; y += e.movementY;
+    if (!still.matches) target = Math.max(-12, Math.min(12, target + e.movementX * .8));
+  });
+  for (const type of ['pointerup', 'pointercancel']) card.addEventListener(type, () => { held = false; });
+}
+
+// Elastic pull: how far to move for a pull of `distance` pixels, never more than `limit`
+const elastic = (distance, limit = 90) => limit * (1 - 1 / (distance * .55 / limit + 1));
+```
 
 ### Task interactions
 
