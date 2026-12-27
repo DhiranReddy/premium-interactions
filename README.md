@@ -100,7 +100,8 @@ Motion cannot be judged from code. If Claude cannot see it running, it says the 
 [Design Translator](https://github.com/DhiranReddy/design-translator) ·
 [SEO Launch](https://github.com/DhiranReddy/seo-launch) ·
 [Site Motion](https://github.com/DhiranReddy/site-motion) ·
-[UI Library Picker](https://github.com/DhiranReddy/ui-library-picker)
+[UI Library Picker](https://github.com/DhiranReddy/ui-library-picker) ·
+[Animation Toolkit](https://github.com/DhiranReddy/animation-toolkit)
 
 ## License
 
