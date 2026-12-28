@@ -13,7 +13,7 @@
 
 <p align="center">
   <img alt="Claude skill" src="https://img.shields.io/badge/Claude-Skill-D97757">
-  <img alt="Animations: 43" src="https://img.shields.io/badge/Animations-43-0a5c36">
+  <img alt="Animations: 45" src="https://img.shields.io/badge/Animations-45-0a5c36">
   <img alt="Navigation patterns: 10" src="https://img.shields.io/badge/Navigation_patterns-10-6741d9">
   <img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-000">
 </p>
@@ -54,7 +54,7 @@ Drawing your name in [Secret Santa](https://github.com/DhiranReddy/secret-santa-
 | **When not to animate** | Frequency rules, press feedback, easing by job, hover flicker, arcs, shaky edges |
 | **Animation principles** | Squash and stretch, anticipation, staging, follow through, secondary action, exaggeration, depth |
 | **Animations** | Gliding tabs, rolling numbers, like burst, pay to tick, 3D tilt, grow from card, pill alerts, bouncy lists, word fade-in, pointer glow |
-| **State changes** | Text and icon swaps, success check, checkbox, confetti, gooey reveal, avatar group, card stack, error shake, input clear, skeleton reveal, text reveal, shimmer, edge glow, menu morph, toast, arrow stretch |
+| **State changes** | Text and icon swaps, success check, checkbox, confetti, gooey reveal, avatar group, card stack, error shake, input clear, skeleton reveal, text reveal, shimmer, edge glow, menu morph, toast, step back, masked reveal, arrow stretch |
 | **Physical controls** | Toggle squash, stretchy tab, button to progress, search unroll, skeleton handoff, drag tilt, elastic pull, liquid heart |
 | **Task interactions** | Theme reveal, connected steps, live requirements, swipe actions, hold to confirm, selection toolbar, drag stack, empty state |
 | **Native feel** | Smooth corners, optical centring, easy targets, password peek, tap to top, edge swipe back, undo send |

@@ -124,6 +124,8 @@ These are the touches generated interfaces usually skip. They are quiet feedback
 | **Edge glow** | One AI or live surface | A slow, soft colour moves around the border | One per screen, with muted brand colours |
 | **Menu morph** | Dropdowns | The panel grows out of its button | Set the origin to the button's corner. Arrow keys and Escape work |
 | **Toast** | Saved, sent, undone | Slides in, and leaves faster than it came | Pause on hover and focus. Errors stay until dismissed |
+| **Step back** | Dialogs and pickers | The page behind dims as the dialog arrives | Dim it, and skip the blur on large areas, which is slow on cheap phones. A real `<dialog>` also handles focus and Escape |
+| **Masked reveal** | One new image or banner | An edge slides across and uncovers it, instead of a fade | The space is reserved from the start. Not on the largest image at page load, because it delays what people came for |
 | **Arrow stretch** | One text link or button | The arrow's line extends on hover and focus | Move only the arrow, so the label stays still |
 
 ```css
@@ -138,7 +140,17 @@ input:checked + .check path { stroke-dashoffset: 0; }
 .avatars > :hover { transform: translateY(-8px); }
 .avatars > :hover + *, .avatars > :has(+ :hover) { transform: translateY(-4px); }
 
-@media (prefers-reduced-motion: reduce) { .field.is-invalid { animation: none; } }
+/* Step back: open with dialog.showModal() */
+dialog { opacity: 0; scale: .97; transition: opacity var(--fast), scale var(--fast), display var(--fast) allow-discrete, overlay var(--fast) allow-discrete; }
+dialog::backdrop { background: rgb(0 0 0 / 0); transition: background-color var(--fast), display var(--fast) allow-discrete, overlay var(--fast) allow-discrete; }
+dialog[open] { opacity: 1; scale: 1; }
+dialog[open]::backdrop { background: rgb(0 0 0 / .45); }
+@starting-style { dialog[open] { opacity: 0; scale: .97; } dialog[open]::backdrop { background: rgb(0 0 0 / 0); } }
+
+.unmask { animation: unmask var(--slow) var(--ease-out); }
+@keyframes unmask { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+
+@media (prefers-reduced-motion: reduce) { .field.is-invalid, .unmask { animation: none; } }
 ```
 
 To replay the shake on a second failed attempt, remove the class when the animation ends.
