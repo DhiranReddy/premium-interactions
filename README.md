@@ -13,7 +13,7 @@
 
 <p align="center">
   <img alt="Claude skill" src="https://img.shields.io/badge/Claude-Skill-D97757">
-  <img alt="Animations: 45" src="https://img.shields.io/badge/Animations-45-0a5c36">
+  <img alt="Animations: 51" src="https://img.shields.io/badge/Animations-51-0a5c36">
   <img alt="Navigation patterns: 10" src="https://img.shields.io/badge/Navigation_patterns-10-6741d9">
   <img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-000">
 </p>
@@ -57,6 +57,7 @@ Drawing your name in [Secret Santa](https://github.com/DhiranReddy/secret-santa-
 | **State changes** | Text and icon swaps, success check, checkbox, confetti, gooey reveal, avatar group, card stack, error shake, input clear, skeleton reveal, text reveal, shimmer, edge glow, menu morph, toast, step back, masked reveal, arrow stretch |
 | **Physical controls** | Toggle squash, stretchy tab, button to progress, search unroll, skeleton handoff, drag tilt, elastic pull, liquid heart |
 | **Task interactions** | Theme reveal, connected steps, live requirements, swipe actions, hold to confirm, selection toolbar, drag stack, empty state |
+| **Lists, stacks and carousels** | Drag lift, delete collapse, avatar fan-out, toast stack, carousel depth, text decode, with tested code |
 | **Native feel** | Smooth corners, optical centring, easy targets, password peek, tap to top, edge swipe back, undo send |
 | **Navigation** | Morphing menu, top morph, minimal top morph, bottom morph, layered drawer, side drawer, serif drawer, diagonal full screen, page drop, push-down drawer |
 | **Shared rules** | Timing, easing, interruption, reduced motion, touch |
@@ -85,6 +86,7 @@ Ask in plain words:
 - "Make this checkout feel premium"
 - "Give my portfolio a navigation that stands out"
 - "Animate the tabs on this dashboard"
+- "Let people drag this list into order"
 
 ## Limits
 

@@ -1,6 +1,6 @@
 ---
 name: "premium-interactions"
-description: "Build UI animations and distinctive navigation menus that feel premium, not AI-made. Use for micro-interactions, menu or drawer animation, morphing nav, or \"make it feel expensive\"."
+description: "Build UI animations and distinctive navigation menus that feel premium, not AI-made. Use for micro-interactions, menu or drawer animation, drag lists, toasts, carousels, morphing nav, or \"make it feel expensive\"."
 ---
 
 # Premium interactions
@@ -237,7 +237,7 @@ const elastic = (distance, limit = 90) => limit * (1 - 1 / (distance * .55 / lim
 | **Theme reveal** | Light and dark switch | The new theme spreads in a circle from the switch | Instant change with reduced motion. Remember the choice, and apply it before first paint |
 | **Connected steps** | Setup and checkout, 3 to 5 steps | The line fills, then the next step lights up, in about 220 ms | Fill only when the step is valid. Going back must work and keep the answers |
 | **Live requirements** | New passwords, usernames | Each rule ticks as it is met | Prefer length to forced symbols. Announce changes politely, and show no errors before typing starts |
-| **Swipe actions** | Archive or delete in a mobile list | The action is uncovered as the finger moves, then snaps open or shut | Offer the same action in a visible menu. Start only on a clearly sideways move, away from the screen edge |
+| **Swipe actions** | Archive or delete in a mobile list | The action is uncovered as the finger moves and stretches to fill the gap, then snaps open or shut | Offer the same action in a visible menu. Start only on a clearly sideways move, away from the screen edge |
 | **Hold to confirm** | One serious action | The button fills for about 1.2 s, and letting go early cancels | Keyboard and screen reader users get a normal confirmation instead. The label says "Hold to delete" |
 | **Selection toolbar** | Formatting selected text | It appears by the selection and stays on screen | Phones show their own menu there, so dock it at the bottom. Reachable by keyboard, closes with Escape |
 | **Drag stack** | Moving several files | Selected items gather into one stack with a count | Always offer "Move to" as well. Put everything back if the drop fails |
@@ -289,6 +289,124 @@ function holdToConfirm(button, onConfirm, askInstead, ms = 1200) {
 ```
 
 Holding is a safeguard against slips, not a replacement for Undo. Where the action can be reversed, do it at once and offer Undo.
+
+### Lists, stacks and carousels
+
+Generated interfaces usually skip these: a row vanishes and the rest jump, or a new order simply appears. Show where things went.
+
+| Pattern | Use for | How | Watch out for |
+|---|---|---|---|
+| **Drag lift** | Putting a list in order | The row lifts, its shadow grows, and the others move aside to show the gap | Drag from a handle, so the page still scrolls. Arrow keys on the handle do the same job. Save the order when the row is dropped |
+| **Delete collapse** | Removing a row | The row fades, then the rows below slide up to close the gap | Offer Undo. Move keyboard focus to the next row, or it is lost. For the last row, see "Empty state" |
+| **Avatar fan-out** | A tight group of 3 to 6 people | The faces slide apart so each can be seen | Keep the space for the open group from the start, so nothing beside it moves. Use this or the lift in "Avatar group", not both |
+| **Toast stack** | Several messages at once | They sit in a pile with the newest in front, and open into a list on hover, focus or tap | Stop every timer while the pile is open. Show how many there are. Errors stay on top |
+| **Carousel depth** | 3 to 7 large cards, such as albums or plans | The middle card is full size and sharp, and those at the sides are smaller and softer | It must still be a normal row people can swipe. Add previous and next buttons, and never move it by itself. Do not hide anything people need to compare |
+| **Text decode** | One short heading on a technical or playful brand | Letters scramble, then settle from left to right | Under 700 ms, once per visit. Screen readers get the real words at once. It is close to a cliche, so leave it out if the brand has nothing to do with code or secrets |
+
+One helper does the hard part of the first two. It notes where every row is, makes the change, then slides each row from its old place to its new one:
+
+```js
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+function glide(list, change, skip) {
+  const rows = [...list.children], before = new Map(rows.map(el => [el, el.getBoundingClientRect().top]));
+  rows.forEach(el => el.getAnimations().forEach(a => a.id === 'glide' && a.cancel()));
+  change();
+  if (calm.matches) return;
+  for (const el of list.children) {
+    const gap = before.get(el) - el.getBoundingClientRect().top;
+    if (gap && el !== skip) el.animate([{ transform: `translateY(${gap}px)` }, { transform: 'none' }], { id: 'glide', duration: 240, easing: 'cubic-bezier(.2, .8, .2, 1)' });
+  }
+}
+
+async function removeRow(list, row) {
+  const next = row.nextElementSibling ?? row.previousElementSibling;
+  row.inert = true;
+  next?.querySelector('button')?.focus();
+  await row.animate([{ opacity: 1 }, { opacity: 0, scale: calm.matches ? 1 : .97 }], { duration: calm.matches ? 1 : 140, fill: 'forwards' }).finished;
+  glide(list, () => row.remove());
+}
+
+// <ul class="order"><li><button class="handle" aria-label="Move Write the script">…</button> …</li></ul>
+function reorder(list, save) {
+  const gap = () => parseFloat(getComputedStyle(list).rowGap) || 0;
+  list.addEventListener('pointerdown', e => {
+    const handle = e.target.closest('.handle');
+    if (!handle || e.button) return;
+    const row = handle.closest('li');
+    let start = e.clientY;
+    handle.setPointerCapture(e.pointerId);
+    row.classList.add('is-lifted');
+    const move = e => {
+      for (;;) {
+        const dy = e.clientY - start, down = row.nextElementSibling, up = row.previousElementSibling;
+        const other = down && dy > (down.offsetHeight + gap()) / 2 ? down : up && -dy > (up.offsetHeight + gap()) / 2 ? up : null;
+        if (!other) { row.style.translate = `0 ${dy}px`; return; }
+        const top = row.offsetTop;
+        // Move the neighbour, not the held row, or the browser lets go of the pointer
+        glide(list, () => other === down ? row.before(down) : row.after(up), row);
+        start += row.offsetTop - top;
+      }
+    };
+    handle.addEventListener('pointermove', move);
+    handle.addEventListener('lostpointercapture', () => {
+      handle.removeEventListener('pointermove', move);
+      row.classList.remove('is-lifted'); row.style.translate = ''; save();
+    }, { once: true });
+  });
+  list.addEventListener('keydown', e => {
+    const row = e.target.closest('.handle')?.closest('li');
+    const other = row && { ArrowDown: row.nextElementSibling, ArrowUp: row.previousElementSibling }[e.key];
+    if (!other) return;
+    e.preventDefault();
+    glide(list, () => e.key === 'ArrowDown' ? row.before(other) : row.after(other));
+    save();
+  });
+}
+
+function decode(el) {
+  const text = el.textContent, letters = text.replace(/\s/g, ''), began = performance.now();
+  if (calm.matches || !letters) return;
+  el.setAttribute('aria-label', text); // for headings only
+  (function step(now) {
+    const done = Math.max(0, (now - began) / 600) * text.length;
+    if (done >= text.length) { el.textContent = text; el.removeAttribute('aria-label'); return; }
+    el.textContent = [...text].map((c, i) => i < done || /\s/.test(c) ? c : letters[Math.random() * letters.length | 0]).join('');
+    requestAnimationFrame(step);
+  })(began);
+}
+```
+
+After a keyboard move, also say the new place in a polite live region, such as "Write the script, 2 of 4". `decode` picks from the heading's own letters, so its width hardly changes. Reserve its height, because a scrambled line can still wrap differently.
+
+```css
+.order { display: grid; gap: 8px; }
+.order .handle { touch-action: none; cursor: grab; }
+.order li { position: relative; transition: translate var(--base) var(--ease-out), scale var(--fast) var(--ease-out), box-shadow var(--fast); }
+.order .is-lifted { z-index: 1; scale: 1.03; box-shadow: 0 12px 28px rgb(0 0 0 / .18); transition: scale var(--fast) var(--ease-out), box-shadow var(--fast); }
+
+/* Set --i on each face: 0, 1, 2 … */
+.people { display: inline-flex; gap: 4px; }
+.people > * { width: 44px; translate: calc(var(--i) * -30px); transition: translate var(--base) var(--ease-out); }
+.people:hover > *, .people:focus-within > * { translate: 0; }
+
+/* Newest toast has --i: 0. Every toast is the same height here */
+.toasts { display: grid; align-items: end; }
+.toasts > * { grid-area: 1 / 1; z-index: calc(9 - var(--i)); transform-origin: bottom; translate: 0 calc(var(--i) * -10px); scale: calc(1 - var(--i) * .05); transition: translate var(--base) var(--ease-out), scale var(--base) var(--ease-out); }
+.toasts:is(:hover, :focus-within, .is-open) > * { translate: 0 calc(var(--i) * (-100% - 8px)); scale: 1; }
+.toasts > ::before { content: ""; position: absolute; inset: 100% 0 auto; height: 8px; } /* no gap for the pointer to fall through */
+
+.deck { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding-inline: calc(50% - 120px); }
+.deck > * { flex: 0 0 240px; scroll-snap-align: center; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .deck > * { animation: depth linear both; animation-timeline: view(inline); }
+    @keyframes depth { 0%, 100% { scale: .8; opacity: .5; filter: blur(4px); } 45%, 55% { scale: 1; opacity: 1; filter: none; } }
+  }
+}
+```
+
+Browsers without scroll-linked animation show the carousel flat, and it still works. The blur is acceptable because only two or three cards are on screen. Drop it if a cheap phone stutters.
 
 ### Two worked examples
 
